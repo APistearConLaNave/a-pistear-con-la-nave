@@ -49,18 +49,21 @@ button{font:700 16px Barlow,sans-serif;border:0;border-radius:8px;background:var
 <div id="guiaJuego" hidden style="position:absolute;left:0;right:0;top:0;bottom:52px;z-index:4;background:var(--t);overflow-y:auto;padding:16px;font-size:16px;line-height:1.45;touch-action:pan-y">
 <button id="cerrar" style="width:100%;touch-action:manipulation">Volver al menú</button>
 <h1 style="margin:14px 0 4px">Cómo jugar</h1>
-<h3 style="margin-top:10px">La misión</h3><p>Se escapó un carpincho. Buscalo por las calles (arriba ves a qué distancia está), acercate despacio para subirlo y llevalo al Parque Gral. San Martín. La línea celeste te guía hasta el parque. Frená sobre la franja verde.</p>
-<p><b>Niveles:</b> en fácil el cartel del carpincho se ve siempre; en intermedio, solo cuando estás a menos de 3 km; en difícil no hay cartel ni distancia.</p>
-<h3 style="margin-top:10px">Antes de salir</h3><p>Elegí el auto con ◀ y ▶. También podés elegir el control y la hora, y después tocar “Salir a manejar”.</p>
-<h3 style="margin-top:10px">Manejo con botones</h3><p>◀ y ▶ doblan, ▲ acelera, ▼ frena y va marcha atrás.</p>
-<h3 style="margin-top:10px">Manejo con un dedo</h3><p>Arrastrá la palanca: arriba avanza, abajo frena o retrocede y a los costados dobla.</p>
-<h3 style="margin-top:10px">Cámaras</h3><p>El botón “Cámara” cambia la vista. Arrastrá el dedo por la pantalla para girar el ángulo.</p>
-<h3 style="margin-top:10px">Combustible</h3><p>Cada auto tiene 400 km de nafta, y arriba ves cuánto recorriste y cuánto te queda. Con menos de 80 km aparece el aviso.</p>
-<h3 style="margin-top:10px">Cómo cargar</h3><p>La estación está dos cuadras adelante de la salida, a la izquierda. “Ir a cargar” te marca el camino con flechas. Frená sobre la franja amarilla y esperá a que cargue.</p>
-<h3 style="margin-top:10px">Si te quedaste sin nafta</h3><p>El auto queda parado. Tocá “Cambiar auto”, elegí otro y salí de nuevo.</p>
-<h3 style="margin-top:10px">Tráfico y choques</h3><p>En el menú elegís sin tráfico, tráfico normal o mucho tráfico. Andá por tu derecha. Si chocás, el auto queda parado y tenés que elegir otro. Los autos chocados o sin nafta quedan en la calle hasta que tocás “Resetear autos” en el menú.</p>
+<h3 style="margin-top:12px">La misión</h3><p>Se escapó un carpincho y anda caminando por toda la ciudad. Buscalo por las calles, arrimate despacio (a menos de 40 km/h) para subirlo y llevalo al Parque Gral. San Martín. Una línea celeste te guía; frená sobre la franja verde. Después se escapa otro.</p>
+<h3 style="margin-top:12px">Niveles</h3><p>Fácil: el cartel “¡Carpincho!” se ve siempre y te señala hacia dónde está. Intermedio: el cartel aparece a menos de 3 km. Difícil: sin cartel ni distancia.</p>
+<h3 style="margin-top:12px">El menú</h3><p>Elegí el auto con ◀ y ▶ o deslizando sobre él. Ajustá tráfico, hora, control y nivel, y tocá “Salir a manejar”.</p>
+<h3 style="margin-top:12px">Manejo con botones</h3><p>◀ y ▶ doblan, ▲ acelera, ▼ frena y va marcha atrás.</p>
+<h3 style="margin-top:12px">Manejo con un dedo</h3><p>Arrastrá la palanca: arriba avanza, abajo frena o retrocede y a los costados dobla.</p>
+<h3 style="margin-top:12px">Cámaras</h3><p>“Cámara” cambia entre detrás, lejos, costado, frente, arriba y conductor. Arrastrá el dedo por la pantalla para girar la vista.</p>
+<h3 style="margin-top:12px">Hora del día</h3><p>En automática cambia cada 15 minutos: día, atardecer, noche y amanecer. También podés dejar una fija.</p>
+<h3 style="margin-top:12px">Tráfico y choques</h3><p>Sin tráfico, normal o mucho tráfico. Andá por tu derecha. Si chocás, el auto queda parado.</p>
+<h3 style="margin-top:12px">Combustible</h3><p>Cada auto tiene 400 km. Arriba ves lo recorrido y lo que queda; con menos de 80 km te avisa.</p>
+<h3 style="margin-top:12px">Cargar nafta</h3><p>La estación está dos cuadras adelante de la salida, a la izquierda. “Ir a cargar” te marca el camino. Frená sobre la franja amarilla y esperá.</p>
+<h3 style="margin-top:12px">Autos parados</h3><p>Si chocás o te quedás sin nafta, tocá “Cambiar auto” y elegí otro. El anterior queda en la calle. Si llevabas al carpincho, se baja ahí.</p>
+<h3 style="margin-top:12px">Resetear</h3><p>“Resetear autos” saca los autos tirados, deja todos con el tanque lleno y reinicia la cuenta de carpinchos.</p>
 </div>
 <div id="aviso" hidden role="alert" style="position:absolute;left:18%;right:18%;top:40%;padding:10px 8px;background:#c8362f;color:#fff;border:3px solid #fff;border-radius:10px;text-align:center;font:21px 'Alfa Slab One',serif;pointer-events:none;z-index:3"></div>
+<div id="marcaC" hidden style="position:absolute;transform:translate(-50%,-50%);background:#ffd23f;color:#1d2b4f;font:700 16px Barlow,sans-serif;padding:6px 10px;border-radius:8px;border:2px solid #1d2b4f;white-space:nowrap;pointer-events:none;z-index:2"></div>
 <div id="credito"><span>Desarrollador: Leandro Romero</span><span>leandro.romero237@gmail.com</span></div>
 <div id="hud" hidden><div id="info"></div><button id="cam">Cámara: detrás</button><button id="volver">Cambiar auto</button><button id="ir" style="position:absolute;top:100%;right:0;margin-top:6px">Ir a cargar</button></div>
 <div class="ctl" id="izq" hidden><button data-k="l" aria-label="Izquierda">◀</button><button data-k="r" aria-label="Derecha">▶</button></div>
@@ -256,13 +259,25 @@ escapar();
 cartel('¡Carpincho!',0,0,0,80);const marca=S.children[S.children.length-1];marca.material.depthTest=false;marca.renderOrder=9;
 let nivelJuego=0;
 dificultad.onclick=()=>{nivelJuego=(nivelJuego+1)%3;dificultad.textContent='Nivel: '+['fácil','intermedio','difícil'][nivelJuego]};
+// cartel en pantalla: sobre el carpincho, o en el borde señalando hacia dónde está
+function senalar(ver){marcaC.hidden=!ver;if(!ver)return;
+ C.updateMatrixWorld();const v=new THREE.Vector3(CARP.x,45,CARP.z).applyMatrix4(C.matrixWorldInverse),atras=v.z>0;v.applyMatrix4(C.projectionMatrix);
+ const W=cv.clientWidth,H=cv.clientHeight;let dx=(atras?-v.x:v.x)*W/2,dy=(atras?v.y:-v.y)*H/2;
+ const mx=W/2-75,arriba=H/2-165,abajo=H/2-165,fuera=atras||Math.abs(dx)>mx||dy<-arriba||dy>abajo;let flecha='▼';
+ if(fuera){if(atras&&Math.abs(dx)<1&&Math.abs(dy)<1)dy=1;const k=Math.min(mx/(Math.abs(dx)||1),(dy<0?arriba:abajo)/(Math.abs(dy)||1));dx*=k;dy*=k;
+  flecha=atras?'▼ atrás':Math.abs(dx)>=mx-1?(dx<0?'◀':'▶'):dy<0?'▲':'▼'}
+ marcaC.textContent='¡Carpincho! '+flecha;marcaC.style.left=W/2+dx+'px';marcaC.style.top=H/2+dy+'px'}
 function carpincho(dt){const c=CARP,e=estado(),mal=e.roto||e.comb<=0;
- marca.visible=on&&!c.llevo&&(nivelJuego===0||(nivelJuego===1&&Math.hypot(c.x-car.x,c.z-car.y)<600));marca.position.set(c.x,75,c.z);
- if(c.llevo){if(!on||mal){c.llevo=false;c.x=car.x;c.z=car.y}else{c.x=car.x;c.z=car.y;c.an=car.an;
+ marca.visible=false;senalar(on&&!c.llevo&&(nivelJuego===0||(nivelJuego===1&&Math.hypot(c.x-car.x,c.z-car.y)<600)));
+ if(c.llevo){if(!on||mal){c.llevo=false;const i=Math.round(car.x/P),k=Math.round(car.y/P);if(Math.abs(car.y-k*P)<Math.abs(car.x-i*P)){c.x=car.x;c.z=k*P;c.an=0}else{c.x=i*P;c.z=car.y;c.an=Math.PI/2}}else{c.x=car.x;c.z=car.y;c.an=car.an;
    if(Math.hypot(car.x-P*1.5,car.y-P*4)<90&&Math.abs(car.v)<60){c.llevados++;escapar();cartelon('¡Llegó al parque!<div style="font:700 15px Barlow,sans-serif">Se escapó otro, andá a buscarlo</div>')}}}
  else if(on&&!mal){const d=Math.hypot(c.x-car.x,c.z-car.y);
    if(d<55&&Math.abs(car.v)<100){c.llevo=true;ruta=false;ir.textContent='Ir a cargar';cartelon('¡Lo agarraste!<div style="font:700 15px Barlow,sans-serif">Llevalo al parque San Martín</div>')}
-   else{const vx=Math.cos(c.an),vz=Math.sin(c.an),cerca=d<200;if(cerca&&(car.x-c.x)*vx+(car.y-c.z)*vz>0)c.an+=Math.PI;const paso=(cerca?45:25)*dt,nx=c.x+Math.cos(c.an)*paso,nz=c.z+Math.sin(c.an)*paso;if(nx>0&&nx<FIN&&nz>0&&nz<FIN){c.x=nx;c.z=nz}else c.an+=Math.PI}}
+   else{let vx=Math.round(Math.cos(c.an)),vz=Math.round(Math.sin(c.an));const cerca=d<200;if(cerca&&(car.x-c.x)*vx+(car.y-c.z)*vz>0&&Date.now()>(c.giro||0)){vx=-vx;vz=-vz;c.an+=Math.PI;c.giro=Date.now()+1500}
+     const paso=(cerca?70:50)*dt,antes=vx?c.x:c.z,despues=antes+(vx||vz)*paso,esq=((vx||vz)>0?Math.floor(antes/P)+1:Math.ceil(antes/P)-1)*P;
+     if((despues-esq)*(vx||vz)>=0){if(vx){c.x=esq;c.z=Math.round(c.z/P)*P}else{c.z=esq;c.x=Math.round(c.x/P)*P}
+       let op=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>{const x=c.x+a*P,z=c.z+b*P;return x>=0&&x<=FIN&&z>=0&&z<=FIN});const sinVolver=op.filter(([a,b])=>!(a===-vx&&b===-vz));if(sinVolver.length)op=sinVolver;const[a,b]=op[Math.random()*op.length|0];c.an=Math.atan2(b,a)}
+     else if(vx)c.x=despues;else c.z=despues}}
  c.m.position.set(c.x,c.llevo?(largo(auto)>90?52:32):0,c.z);c.m.rotation.y=-c.an;c.m.visible=!(c.llevo&&VISTAS[vista][0]==='conductor');
  if(on){info.textContent+=c.llevo?'\nLlevalo al parque: '+(Math.hypot(car.x-P*1.5,car.y-P*4)/200).toFixed(1)+' km':nivelJuego===2?'\nBuscá el carpincho':'\nCarpincho a '+(Math.hypot(c.x-car.x,c.z-car.y)/200).toFixed(1)+' km';
    info.textContent+=' (llevados: '+c.llevados+')';
