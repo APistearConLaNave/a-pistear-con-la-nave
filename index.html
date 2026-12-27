@@ -49,6 +49,7 @@ button{font:700 16px Barlow,sans-serif;border:0;border-radius:8px;background:var
 <div id="guiaJuego" hidden style="position:absolute;left:0;right:0;top:0;bottom:52px;z-index:4;background:var(--t);overflow-y:auto;padding:16px;font-size:16px;line-height:1.45;touch-action:pan-y">
 <button id="cerrar" style="width:100%;touch-action:manipulation">Volver al menú</button>
 <h1 style="margin:14px 0 4px">Cómo jugar</h1>
+<h3 style="margin-top:10px">La misión</h3><p>Se escapó un carpincho. Buscalo por las calles (arriba ves a qué distancia está), acercate despacio para subirlo y llevalo al Parque Gral. San Martín. La línea celeste te guía hasta el parque. Frená sobre la franja verde.</p>
 <h3 style="margin-top:10px">Antes de salir</h3><p>Elegí el auto con ◀ y ▶. También podés elegir el control y la hora, y después tocar “Salir a manejar”.</p>
 <h3 style="margin-top:10px">Manejo con botones</h3><p>◀ y ▶ doblan, ▲ acelera, ▼ frena y va marcha atrás.</p>
 <h3 style="margin-top:10px">Manejo con un dedo</h3><p>Arrastrá la palanca: arriba avanza, abajo frena o retrocede y a los costados dobla.</p>
@@ -106,6 +107,7 @@ if(a[5]==='glb'){const g=new THREE.Group();cargar(a[6],m=>g.add(m.clone()));S.ad
 const H=['José Hernández','Del Valle','Alsina','Yrigoyen','Echeverría','Guido Spano','Andrade'];
 const V=['Obligado','Miguel Cané','Mitre','Artigas','Martín Fierro','Coronado','Estrada'];
 const P=360,A=90,N=7,FIN=(N-1)*P;
+function bicho(){const g=new THREE.Group(),c='#9a6a3a',o='#6e4828';caja(26,14,15,c,0,13,0,g);caja(13,12,12,c,17,19,0,g);caja(6,8,10,o,25,17,0,g);for(const z of[-4,4]){caja(3,4,3,o,14,27,z,g);caja(2,2,1,'#111',21,22,z*1.55,g)}for(const x of[-9,9])for(const z of[-5,5])caja(4,7,4,o,x,3.5,z,g);S.add(g);return g}
 caja(FIN+1400,2,FIN+1400,'#86a860',FIN/2,-3,FIN/2);
 caja(FIN+A,2,FIN+A,'#56585e',FIN/2,-1,FIN/2);
 function cartel(t,x,y,z,w){const k=document.createElement('canvas');k.width=512;k.height=96;const q=k.getContext('2d');q.fillStyle='#1d2b4f';q.fillRect(0,0,512,96);q.fillStyle='#fff';q.font='700 44px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t,256,50,490);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k)}));s.position.set(x,y,z);s.scale.set(w,w*96/512,1);S.add(s)}
@@ -113,6 +115,7 @@ for(let i=0;i<N-1;i++)for(let j=0;j<N-1;j++){
  const x=i*P+P/2,z=j*P+P/2,s=P-A;
  caja(s,3,s,'#cfc8b4',x,1,z);
  if(i==2&&j==2){caja(s-24,2,s-24,'#5f9e55',x,3,z);for(let q=0;q<16;q++){const tx=x-100+(q%4)*66,tz=z-100+(q>>2)*66;caja(5,20,5,'#6b4a2b',tx,12,tz);pon(new THREE.SphereGeometry(17,8,6),'#3f7f3a',tx,32,tz)}cartel('Plaza Dardo Rocha',x,75,z,150);continue}
+ if(i==1&&j==4){caja(s-16,2,s-16,'#4f9a4a',x,3,z);caja(120,1,90,'#4aa3d8',x+30,4.5,z+20);for(const[a,b]of[[-105,-105],[-30,-110],[60,-100],[110,-40],[-110,0],[-100,90],[110,100],[0,105]]){caja(5,20,5,'#6b4a2b',x+a,12,z+b);pon(new THREE.SphereGeometry(18,8,6),'#2f7a3a',x+a,33,z+b)}for(const[a,b,g]of[[-40,-20,.5],[10,-45,2.4],[-20,45,4]]){const c=bicho();c.position.set(x+a,3,z+b);c.rotation.y=g}cartel('Parque Gral. San Martín',x,90,z,170);caja(200,.5,70,'#7ed957',x,.5,j*P);continue}
  if(i==4&&j==2){for(const dx of[-85,85])caja(8,55,8,'#dfe3e6',x+dx,29,z+65);caja(230,10,110,'#d8362f',x,60,z+65);for(const dx of[-45,45]){caja(18,34,14,'#f3ecd8',x+dx,19,z+70);caja(14,8,15,'#1d2b4f',x+dx,28,z+70)}caja(200,50,70,'#e8dcc0',x,27,z-85);cartel('Estación de servicio',x,95,z+100,170);caja(200,.5,70,'#e8c33a',x,.5,j*P+P);continue}
  for(let q=0;q<4;q++){const h=30+(i*7+j*5+q*11)%40,bx=x+(q%2?62:-62),bz=z+(q>1?62:-62);caja(112,h,112,['#b9705a','#d9a066','#e8dcc0','#9fb3bf'][(i*3+j+q)%4],bx,h/2+2,bz);caja(116,4,116,'#8d5b4c',bx,h+4,bz)}
 }
@@ -203,14 +206,14 @@ const punta=new THREE.Shape();punta.moveTo(16,0);punta.lineTo(-10,-15);punta.lin
 const pG=new THREE.ShapeGeometry(punta);pG.rotateX(-Math.PI/2);
 const pieza=g=>{const m=new THREE.Mesh(g,gMat);GUIA.add(m);return m};
 const TRAMOS=[0,1,2].map(()=>pieza(new THREE.BoxGeometry(1,1,6))),FLECHAS=Array.from({length:60},()=>pieza(pG));
-function camino(){const sx=P*4.5,sz=P*3,x=car.x,z=car.y,i=Math.round(x/P),k=Math.round(z/P),enH=Math.abs(z-k*P)<A/2,enV=Math.abs(x-i*P)<A/2;
- if(enH&&k===3)return[[x,sz],[sx,sz]];
+function camino(sx,sz){const K3=sz/P,izqI=Math.floor(sx/P)*P,x=car.x,z=car.y,i=Math.round(x/P),k=Math.round(z/P),enH=Math.abs(z-k*P)<A/2,enV=Math.abs(x-i*P)<A/2;
+ if(enH&&k===K3)return[[x,sz],[sx,sz]];
  if(enV)return[[i*P,z],[i*P,sz],[sx,sz]];
- const cx=Math.abs(x-P*4)+P*.5<Math.abs(x-P*5)+P*.5?P*4:P*5;
+ const cx=Math.abs(x-izqI)<Math.abs(x-izqI-P)?izqI:izqI+P;
  return[[x,k*P],[cx,k*P],[cx,sz],[sx,sz]]}
 function guia(t){if(ruta&&(cargando||Math.hypot(car.x-P*4.5,car.y-P*3)<60)){ruta=false;ir.textContent='Ir a cargar'}
- GUIA.visible=on&&ruta;if(!GUIA.visible)return;
- const p=camino();let n=0;
+ GUIA.visible=on&&(ruta||CARP.llevo);if(!GUIA.visible)return;
+ const p=ruta?camino(P*4.5,P*3):camino(P*1.5,P*4);let n=0;
  TRAMOS.forEach((m,s)=>{const a=p[s],b=p[s+1],L=b?Math.hypot(b[0]-a[0],b[1]-a[1]):0;m.visible=L>1;if(!m.visible)return;
   const g=-Math.atan2(b[1]-a[1],b[0]-a[0]);m.position.set((a[0]+b[0])/2,1.2,(a[1]+b[1])/2);m.scale.x=L;m.rotation.y=g;
   for(let d=(t/12)%70;d<L&&n<60;d+=70){const f=FLECHAS[n++];f.visible=true;f.position.set(a[0]+(b[0]-a[0])*d/L,2,a[1]+(b[1]-a[1])*d/L);f.rotation.y=g}});
@@ -242,7 +245,22 @@ function transito(dt){if(!on){vaciar();return}const yo={x:car.x,z:car.y,L:largo(
 const RESTOS=[],fuera=a=>!!EST[a[0]]&&(EST[a[0]].comb<=0||!!EST[a[0]].roto);
 function salida(){let x=P*2.5;for(let j=0;j<20;j++){x=P*2.5+(j%2?-1:1)*Math.ceil(j/2)*110;if(!RESTOS.some(r=>Math.hypot(r.x-x,r.z-P*3-22)<120))break}return{x,y:P*3+22,an:0,v:0}}
 volver.onclick=()=>{if(on&&fuera(auto)){RESTOS.push({m:coche,x:car.x,z:car.y,an:car.an,L:largo(auto)});coche=armar(auto);car=salida()}ver(false)};
-resetear.onclick=()=>{for(const k in EST)delete EST[k];for(const r of RESTOS)S.remove(r.m);RESTOS.length=0;car=salida()};
+resetear.onclick=()=>{for(const k in EST)delete EST[k];for(const r of RESTOS)S.remove(r.m);RESTOS.length=0;car=salida();CARP.llevados=0;escapar()};
+// misión: encontrar el carpincho y llevarlo al parque
+const CARP={m:bicho(),x:0,z:0,an:0,llevo:false,llevados:0,msg:'',hasta:0};
+function escapar(){do{const h=Math.random()<.5,calleN=P*(Math.random()*N|0),d=Math.random()*FIN;CARP.x=h?d:calleN;CARP.z=h?calleN:d;CARP.an=h?0:Math.PI/2}while(Math.hypot(CARP.x-car.x,CARP.z-car.y)<700);CARP.llevo=false}
+function cartelon(t){CARP.msg=t;CARP.hasta=Date.now()+3500}
+escapar();
+function carpincho(dt){const c=CARP,e=estado(),mal=e.roto||e.comb<=0;
+ if(c.llevo){if(!on||mal){c.llevo=false;c.x=car.x;c.z=car.y}else{c.x=car.x;c.z=car.y;c.an=car.an;
+   if(Math.hypot(car.x-P*1.5,car.y-P*4)<90&&Math.abs(car.v)<60){c.llevados++;escapar();cartelon('¡Llegó al parque!<div style="font:700 15px Barlow,sans-serif">Se escapó otro, andá a buscarlo</div>')}}}
+ else if(on&&!mal){const d=Math.hypot(c.x-car.x,c.z-car.y);
+   if(d<55&&Math.abs(car.v)<100){c.llevo=true;ruta=false;ir.textContent='Ir a cargar';cartelon('¡Lo agarraste!<div style="font:700 15px Barlow,sans-serif">Llevalo al parque San Martín</div>')}
+   else if(d<200){const vx=Math.cos(c.an),vz=Math.sin(c.an);if((car.x-c.x)*vx+(car.y-c.z)*vz>0)c.an+=Math.PI;const nx=c.x+Math.cos(c.an)*45*dt,nz=c.z+Math.sin(c.an)*45*dt;if(nx>0&&nx<FIN&&nz>0&&nz<FIN){c.x=nx;c.z=nz}}}
+ c.m.position.set(c.x,c.llevo?(largo(auto)>90?52:32):0,c.z);c.m.rotation.y=-c.an;c.m.visible=!(c.llevo&&VISTAS[vista][0]==='conductor');
+ if(on){info.textContent+=c.llevo?'\nLlevalo al parque: '+(Math.hypot(car.x-P*1.5,car.y-P*4)/200).toFixed(1)+' km':'\nCarpincho a '+(Math.hypot(c.x-car.x,c.z-car.y)/200).toFixed(1)+' km';
+   info.textContent+=' (llevados: '+c.llevados+')';
+   if(!mal&&Date.now()<c.hasta){aviso.hidden=false;aviso.innerHTML=c.msg}}}
 function ciclo(t){const z=LEJOS[auto[6]]||1;const dt=Math.min(.04,(t-ant)/1000);ant=t;
  const ea=estado();aviso.hidden=!(on&&(ea.roto||ea.comb<=0));aviso.innerHTML=(ea.roto?'¡Chocado!':'Sin combustible')+'<div style="font:700 15px Barlow,sans-serif">Agarrá otro auto</div>';
  if(on){mover(dt);nafta(dt);tablero()}
@@ -251,7 +269,7 @@ function ciclo(t){const z=LEJOS[auto[6]]||1;const dt=Math.min(.04,(t-ant)/1000);
  if(on)camara(z);
  else{coche.visible=true;for(const o of EDIF)o.visible=true;const g=t/2500;C.position.set(car.x+Math.cos(g)*170*z,70*z,car.y+Math.sin(g)*170*z);C.lookAt(car.x,-35*z,car.y);
   for(const o of EDIF){const m=o.geometry.parameters.width/2+4;for(let i=1;i<=10;i++){const u=i/10*170*z;if(Math.abs(car.x+Math.cos(g)*u-o.position.x)<m&&Math.abs(car.y+Math.sin(g)*u-o.position.z)<m){o.visible=false;break}}}}
- ruedas(dt);luz();guia(t);transito(dt);
+ ruedas(dt);luz();guia(t);transito(dt);carpincho(dt);
  R.render(S,C);requestAnimationFrame(ciclo)}
 requestAnimationFrame(ciclo);
 </script></body></html>
