@@ -108,7 +108,7 @@ if(a[5]==='glb'){const g=new THREE.Group();cargar(a[6],m=>g.add(m.clone()));S.ad
 const H=['José Hernández','Del Valle','Alsina','Yrigoyen','Echeverría','Guido Spano','Andrade'];
 const V=['Obligado','Miguel Cané','Mitre','Artigas','Martín Fierro','Coronado','Estrada'];
 const P=360,A=90,N=7,FIN=(N-1)*P;
-function bicho(){const g=new THREE.Group(),c='#9a6a3a',o='#6e4828';caja(26,14,15,c,0,13,0,g);caja(13,12,12,c,17,19,0,g);caja(6,8,10,o,25,17,0,g);for(const z of[-4,4]){caja(3,4,3,o,14,27,z,g);caja(2,2,1,'#111',21,22,z*1.55,g)}for(const x of[-9,9])for(const z of[-5,5])caja(4,7,4,o,x,3.5,z,g);S.add(g);return g}
+function bicho(){const g=new THREE.Group(),c='#9a6a3a',o='#6e4828';const bola=(rx,ry,rz,col,x,y,z)=>pon(new THREE.SphereGeometry(1,16,12),col,x,y,z,g).scale.set(rx,ry,rz);bola(16,10,9.5,c,0,14,0);bola(8,8,7,c,11,17,0);bola(8,7,6.5,c,16,20,0);bola(6,5,5,c,22,18.5,0);bola(2,2.6,3.4,o,27,19,0);for(const z of[-1,1]){bola(1.6,2.4,1.8,o,13,27,z*4);bola(1.2,1.2,1,'#111',19,23,z*5.6);for(const x of[-9,9])pon(new THREE.CylinderGeometry(2.6,2.2,9,10),o,x,4.5,z*5,g)}S.add(g);return g}
 caja(FIN+1400,2,FIN+1400,'#86a860',FIN/2,-3,FIN/2);
 caja(FIN+A,2,FIN+A,'#56585e',FIN/2,-1,FIN/2);
 function cartel(t,x,y,z,w){const k=document.createElement('canvas');k.width=512;k.height=96;const q=k.getContext('2d');q.fillStyle='#1d2b4f';q.fillRect(0,0,512,96);q.fillStyle='#fff';q.font='700 44px sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(t,256,50,490);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k)}));s.position.set(x,y,z);s.scale.set(w,w*96/512,1);S.add(s)}
