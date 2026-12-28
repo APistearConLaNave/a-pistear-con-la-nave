@@ -50,6 +50,8 @@ button{font:700 16px Barlow,sans-serif;border:0;border-radius:8px;background:var
 <button id="cerrar" style="width:100%;touch-action:manipulation">Volver al menú</button>
 <h1 style="margin:14px 0 4px">Cómo jugar</h1>
 <h3 style="margin-top:12px">La misión</h3><p>Se escapó un carpincho y anda caminando por toda la ciudad. Buscalo por las calles, arrimate despacio (a menos de 40 km/h) para subirlo y llevalo al Parque Gral. San Martín. Una línea celeste te guía; frená sobre la franja verde. Después se escapa otro.</p>
+<h3 style="margin-top:12px">Plata y modos</h3><p>Cada carpincho entregado paga $1000 y el dorado $3000. La nafta cuesta $2 por km, arreglar un choque $1500 y un bidón $500. En contrarreloj tenés 5 minutos para llevar la mayor cantidad.</p>
+<h3 style="margin-top:12px">Mi nave y sonidos</h3><p>En “Mi nave” elegís pintura, llantas, patente y las canciones de tu celular (pendrive). Manejando tenés “Bocina” y “Radio”. El Torino mantiene su color.</p>
 <h3 style="margin-top:12px">Niveles</h3><p>Fácil: el cartel “¡Carpincho!” se ve siempre y te señala hacia dónde está. Intermedio: el cartel aparece a menos de 3 km. Difícil: sin cartel ni distancia.</p>
 <h3 style="margin-top:12px">El menú</h3><p>Elegí el auto con ◀ y ▶ o deslizando sobre él. Ajustá tráfico, hora, control y nivel, y tocá “Salir a manejar”.</p>
 <h3 style="margin-top:12px">Manejo con botones</h3><p>◀ y ▶ doblan, ▲ acelera, ▼ frena y va marcha atrás.</p>
@@ -293,4 +295,77 @@ function ciclo(t){const z=LEJOS[auto[6]]||1;const dt=Math.min(.04,(t-ant)/1000);
  ruedas(dt);luz();guia(t);transito(dt);carpincho(dt);
  R.render(S,C);requestAnimationFrame(ciclo)}
 requestAnimationFrame(ciclo);
-</script></body></html>
+</script><script>
+// ===== extras: ciudad, plata, contrarreloj, carpincho dorado, mi nave y sonidos =====
+const G={plata:2000,color:'',llanta:'',patente:'PEHUAJO',record:0};
+try{Object.assign(G,JSON.parse(localStorage.getItem('pistear')||'{}'))}catch(e){}
+const guardar=()=>{try{localStorage.setItem('pistear',JSON.stringify(G))}catch(e){}};
+const nuevo=(tag,html,css,padre)=>{const e=document.createElement(tag);e.innerHTML=html;e.style.cssText=css||'';if(padre)padre.append(e);return e};
+// --- ciudad ---
+function despejar(i,k){for(const o of EDIF)if(Math.abs(o.position.x-(i*P+P/2))<P/2&&Math.abs(o.position.z-(k*P+P/2))<P/2)S.remove(o);return[i*P+P/2,k*P+P/2]}
+{let[x,z]=despejar(4,0);caja(240,4,60,'#9a9a9a',x,5,z+20);caja(190,55,60,'#b5533c',x,30,z-55);caja(210,8,80,'#5b2f28',x,62,z-55);for(const d of[55,75])caja(250,2,4,'#333',x,4,z+d);for(const d of[-60,55]){caja(100,30,28,'#2f5fa8',x+d,22,z+65);caja(90,9,29,'#f3ecd8',x+d,27,z+65)}
+[x,z]=despejar(1,1);caja(240,2,170,'#3f8f46',x,3,z+30);caja(3,1,170,'#fff',x,4.5,z+30);for(const d of[-112,112]){for(const e of[-25,25])caja(4,28,4,'#fff',x+d,16,z+30+e);caja(4,4,54,'#fff',x+d,30,z+30)}caja(170,40,55,'#e8dcc0',x,22,z-100);cartel('Club del barrio',x,75,z-70,130);
+[x,z]=despejar(0,5);caja(220,2,220,'#5f9e55',x,3,z);caja(60,14,60,'#bbb',x,10,z);
+x=z=P*2.5;caja(46,8,46,'#ddd',x,7,z);caja(14,70,14,'#f3ecd8',x,45,z);for(const d of[-75,75]){caja(40,6,12,'#6b4a2b',x+d,10,z);caja(12,6,40,'#6b4a2b',x,10,z+d)}}
+// --- carpincho dorado ---
+const escaparBase=escapar;
+escapar=function(){escaparBase();CARP.dorado=Math.random()<.2;CARP.m.traverse(o=>{const c=o.material&&o.material.color;if(!c||!c.getHex)return;if(o.userData.c===undefined)o.userData.c=c.getHex();if(o.userData.c>0x222222)c.setHex(CARP.dorado?0xffc21f:o.userData.c)})};
+const senalarBase=senalar;
+senalar=function(v){senalarBase(v);if(!v)return;if(CARP.dorado){marcaC.textContent=marcaC.textContent.replace('¡Carpincho!','★ ¡Dorado!');marcaC.style.background='#ff9d00'}else marcaC.style.background='#ffd23f'};
+// --- sonidos ---
+let au,motor,vol,radio=0,compas=0,reloj,freno=0;const pista=window.Audio?new Audio():null;let temas=[],tema=0;
+function tono(f,d,tipo,v,cuando){if(!au)return;const o=au.createOscillator(),g=au.createGain(),t=au.currentTime+(cuando||0);o.type=tipo;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(au.destination);o.start(t);o.stop(t+d)}
+function encender(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!au){au=new A();motor=au.createOscillator();motor.type='sawtooth';const f=au.createBiquadFilter();f.type='lowpass';f.frequency.value=380;vol=au.createGain();vol.gain.value=0;motor.connect(f);f.connect(vol);vol.connect(au.destination);motor.start()}au.resume()}
+// melodía propia en compás de 6/8, con aire folklórico
+const MEL=[392,0,440,494,0,440,392,330,0,294,330,0,440,0,494,523,0,494,440,392,0,370,392,0];
+function sonarRadio(){clearInterval(reloj);if(pista)pista.pause();if(!on)return;if(radio===1)reloj=setInterval(()=>{const n=MEL[compas%MEL.length];if(n)tono(n,.22,'triangle',.07);if(compas%3===0)tono([98,98,131,147][(compas/6|0)%4],.3,'sine',.14);compas++},170);if(radio===2&&pista&&temas.length){if(!pista.src)pista.src=temas[tema];pista.play().catch(()=>{})}}
+if(pista)pista.onended=()=>{tema=(tema+1)%temas.length;pista.src=temas[tema];pista.play()};
+const archivos=nuevo('input','','display:none',document.body);archivos.type='file';archivos.accept='audio/*';archivos.multiple=true;
+archivos.onchange=()=>{temas=[...archivos.files].map(f=>URL.createObjectURL(f));tema=0;if(temas.length){radio=2;if(pista)pista.src=temas[0];rotular()}};
+const bocina=nuevo('button','Bocina','position:absolute;top:100%;right:0;margin-top:62px',hud),bRadio=nuevo('button','Radio: no','position:absolute;top:100%;right:0;margin-top:118px',hud);
+function rotular(){bRadio.textContent='Radio: '+['no','sí','pendrive'][radio];sonarRadio()}
+bocina.onclick=()=>{encender();tono(370,.5,'square',.1);tono(466,.5,'square',.1)};
+bRadio.onclick=()=>{encender();radio=(radio+1)%(temas.length?3:2);rotular()};
+// --- menú ---
+const boton=(t)=>{const b=document.createElement('button');b.textContent=t;opciones.insertBefore?opciones.insertBefore(b,salir):opciones.append(b);return b};
+let crono=false,fin=0,cuenta=0;
+const bModo=boton('Modo: libre'),bNave=boton('Mi nave'),bArreglo=boton('Arreglar auto');
+bModo.onclick=()=>{crono=!crono;bModo.textContent='Modo: '+(crono?'contrarreloj':'libre')};
+bArreglo.onclick=()=>{const e=estado(),precio=e.roto?1500:e.comb<=0?500:0;if(!precio||G.plata<precio)return;G.plata-=precio;if(e.roto)e.roto=false;if(e.comb<=0)e.comb=100;for(let i=RESTOS.length-1;i>=0;i--)if(RESTOS[i].nombre===auto[0]){S.remove(RESTOS[i].m);RESTOS.splice(i,1)}guardar()};
+const salirBase=salir.onclick;salir.onclick=()=>{encender();salirBase();if(on){fin=crono?Date.now()+300000:0;cuenta=0;sonarRadio()}};
+const volverBase=volver.onclick;volver.onclick=()=>{const n=RESTOS.length;volverBase();if(RESTOS.length>n)RESTOS[n].nombre=auto[0];clearInterval(reloj);if(pista)pista.pause()};
+const resetBase=resetear.onclick;resetear.onclick=()=>{resetBase();G.plata=2000;guardar()};
+// --- mi nave ---
+const panel=nuevo('div','','position:absolute;left:0;right:0;top:0;bottom:52px;z-index:4;background:var(--t);padding:16px;overflow-y:auto',document.body);panel.hidden=true;
+const vestirDeNuevo=()=>{S.remove(coche);coche=armar(auto);guardar()};
+function fila(titulo,clave,ops){nuevo('h3',titulo,'margin:12px 0 6px',panel);const f=nuevo('div','','display:flex;flex-wrap:wrap;gap:6px',panel);for(const[n,c]of ops){const b=nuevo('button',n,c?'border-bottom:8px solid '+c:'',f);b.onclick=()=>{G[clave]=c;vestirDeNuevo()}}}
+fila('Pintura','color',[['Original',''],['Rojo','#c8201f'],['Azul','#1f4fb0'],['Negro','#1b1b1f'],['Blanco','#eeeeee'],['Verde','#1f7a45']]);
+fila('Llantas','llanta',[['Original',''],['Doradas','#e0b020'],['Negras','#333333'],['Rojas','#d0302a']]);
+nuevo('h3','Patente','margin:12px 0 6px',panel);const pat=nuevo('input','','font:700 20px Barlow,sans-serif;padding:8px;width:100%;user-select:text;-webkit-user-select:text',panel);pat.maxLength=9;pat.value=G.patente;
+pat.oninput=()=>{G.patente=pat.value.toUpperCase();vestirDeNuevo()};
+nuevo('h3','Música del pendrive','margin:12px 0 6px',panel);nuevo('button','Elegir canciones de mi celular','width:100%',panel).onclick=()=>archivos.click();
+const listo=nuevo('button','Volver al menú','width:100%;margin-top:14px',panel);listo.onclick=()=>panel.hidden=true;bNave.onclick=()=>panel.hidden=false;
+function vestir(g){g.userData.vestido=true;let base=null;
+ g.traverse(o=>{const m=o.material;if(!m||!m.color)return;let rueda=false;for(let q=o;q&&q!==g;q=q.parent)if(q.name&&q.name.startsWith('Wheel_'))rueda=true;
+  const tinta=c=>{o.material=m.clone?m.clone():m;if(o.material.color.set)o.material.color.set(c)};
+  if(rueda){const h=m.color.getHSL?m.color.getHSL({}):{l:1};if(G.llanta&&(m.map||h.l>.18))tinta(G.llanta);return}
+  if(!G.color||auto[0]==='Torino'||!m.color.getHexString)return;
+  if(auto[5]==='glb'){if(base===null)base=m.color.getHexString();if(m.color.getHexString()===base)tinta(G.color)}else if(m.color.getHexString()===new THREE.Color(auto[1]).getHexString())tinta(G.color)});
+ if(!G.patente)return;const k=document.createElement('canvas');k.width=256;k.height=80;const q=k.getContext('2d');q.fillStyle='#111';q.fillRect(0,0,256,80);q.fillStyle='#fff';q.font='700 46px sans-serif';q.textAlign='center';q.fillText(G.patente,128,56,240);
+ const mp=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(k)}),L=auto[0]==='Torino'?77:largo(auto)+5;
+ for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(17,5.3),mp);p.position.set(s*L/2-(auto[0]==='Torino'?2.8:0),11,0);p.rotation.y=s*Math.PI/2;g.add(p)}}
+// --- plata, nafta y cronómetro ---
+const naftaBase=nafta;
+nafta=function(dt){const e=estado(),antes=e.comb;naftaBase(dt);if(cargando){const costo=(e.comb-antes)*2;if(G.plata>=costo)G.plata-=costo;else{e.comb=antes;cargando=false}}};
+const carpBase=carpincho;
+carpincho=function(dt){const n=CARP.llevados,tenia=CARP.llevo,oro=CARP.dorado;carpBase(dt);
+ if(!coche.userData.vestido&&coche.children.length)vestir(coche);
+ if(CARP.llevados>n){G.plata+=oro?3000:1000;cuenta++;guardar();[523,659,784,1047].forEach((f,i)=>tono(f,.2,'square',.08,i*.12))}
+ else if(CARP.llevo&&!tenia){tono(660,.15,'square',.09);tono(990,.25,'square',.09,.14)}
+ if(au){const v=Math.abs(car.v);motor.frequency.value=45+v*.35;vol.gain.value=on&&!estado().roto&&estado().comb>0?.05+v/8000:0;if(on&&K.b&&car.v>90&&Date.now()>freno){freno=Date.now()+400;tono(1300,.3,'sawtooth',.04)}}
+ const e=estado(),precio=e.roto?1500:e.comb<=0?500:0;bArreglo.textContent=precio?(e.roto?'Arreglar':'Bidón')+' $'+precio:'Plata: $'+Math.round(G.plata);
+ if(!on)return;info.textContent+='\n$'+Math.round(G.plata);
+ if(fin){const s=Math.max(0,Math.ceil((fin-Date.now())/1000));info.textContent+='  Tiempo '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' (récord '+G.record+')';
+  if(!s){fin=0;const nuevoR=cuenta>G.record;if(nuevoR)G.record=cuenta;guardar();volver.onclick();nombre.textContent=cuenta+' carpinchos'+(nuevoR?' ¡récord!':'')}}};
+</script>
+</body></html>
