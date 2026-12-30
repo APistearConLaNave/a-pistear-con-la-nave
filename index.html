@@ -46,6 +46,7 @@ button{font:700 16px Barlow,sans-serif;border:0;border-radius:8px;background:var
 #palanca{position:absolute;left:47px;top:47px;width:60px;height:60px;border-radius:50%;background:var(--f);pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas>
+<div id="carga" style="position:absolute;inset:0;z-index:9;background:#1d2b4f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px"><h1>A Pistear Con La Nave</h1><p style="margin-top:12px">Cargando…</p></div>
 <div id="guiaJuego" hidden style="position:absolute;left:0;right:0;top:0;bottom:52px;z-index:4;background:var(--t);overflow-y:auto;padding:16px;font-size:16px;line-height:1.45;touch-action:pan-y">
 <button id="cerrar" style="width:100%;touch-action:manipulation">Volver al menú</button>
 <h1 style="margin:14px 0 4px">Cómo jugar</h1>
@@ -168,7 +169,7 @@ function tramo(n,a,b){n.a=a;n.b=b;const dx=NP[b][0]-NP[a][0],dz=NP[b][1]-NP[a][1
 function avanzar(n,paso){n.s+=paso;for(let i=0;i<6&&n.s>=n.len;i++){n.s-=n.len;let op=ADY[n.b].filter(m=>m!==n.a);if(!op.length)op=[n.a];tramo(n,n.b,op[Math.random()*op.length|0])}}
 const media=n=>{const a=n.a;tramo(n,n.b,a);n.s=Math.max(0,n.len-n.s)};
 function ubicar(n,x,z){const m=cerca(x,z,enRed);tramo(n,m.s.a,m.s.b);n.s=m.u*n.len}
-function bicho(){const g=new THREE.Group(),c='#9a6a3a',o='#6e4828';const bola=(rx,ry,rz,col,x,y,z)=>pon(new THREE.SphereGeometry(1,16,12),col,x,y,z,g).scale.set(rx,ry,rz);bola(16,10,9.5,c,0,14,0);bola(8,8,7,c,11,17,0);bola(8,7,6.5,c,16,20,0);bola(6,5,5,c,22,18.5,0);bola(2,2.6,3.4,o,27,19,0);for(const z of[-1,1]){bola(1.6,2.4,1.8,o,13,27,z*4);bola(1.2,1.2,1,'#111',19,23,z*5.6);for(const x of[-9,9])pon(new THREE.CylinderGeometry(2.6,2.2,9,10),o,x,4.5,z*5,g)}S.add(g);return g}
+function bicho(){const g=new THREE.Group(),c='#9a6a3a',o='#6e4828';const bola=(rx,ry,rz,col,x,y,z)=>pon(new THREE.SphereGeometry(1,16,12),col,x,y,z,g).scale.set(rx,ry,rz);bola(16,10,9.5,c,0,14,0);bola(8,8,7,c,11,17,0);bola(8,7,6.5,c,16,20,0);bola(6,5,5,c,22,18.5,0);bola(2,2.6,3.4,o,27,19,0);for(const z of[-1,1]){bola(1.6,2.4,1.8,o,13,27,z*4);bola(1.2,1.2,1,'#111',19,23,z*5.6);for(const x of[-9,9]){const pata=new THREE.Group();pata.name='pata';pata.userData.fase=(x>0)===(z>0)?0:Math.PI;pata.position.set(x,9,z*5);g.add(pata);pon(new THREE.CylinderGeometry(2.6,2.2,9,10),o,0,-4.5,0,pata)}}(bicho.todos||(bicho.todos=[])).push(g);S.add(g);return g}
 const K={};let auto=AUTOS[0],coche=armar(auto),car={x:punto(-30,100).x,y:punto(-30,100).z,an:0,v:0},on=false,ant=0;
 function medir(){R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(cv.clientWidth,cv.clientHeight,false);C.aspect=cv.clientWidth/cv.clientHeight;C.updateProjectionMatrix()}
 addEventListener('resize',medir);medir();
@@ -736,9 +737,26 @@ function iniciar(etapa){limpiar();N2={etapa,plazo:0};
  if(etapa===3){const n=calleAzar(car.x,car.y,900,1600),m=bicho();m.scale.setScalar(8);cosas.push(m);N2.g={m,x:NP[n][0],z:NP[n][1],an:0,meta:[0,0],salto:0,dardos:0,ruina:0};mira.hidden=tirar.hidden=false;txt('Nivel 3: ¡carpincho gigante!','Mira al centro y disparale. Necesitás 3 dardos justos.')}
  if(etapa===4){const n=calleAzar(car.x,car.y,900,1500),m=bicho();m.scale.setScalar(2.2);m.traverse(o=>{if(o.material&&o.material.color&&o.material.color.set){o.material.color.set('#150406');o.material.emissive&&o.material.emissive.set('#3a0000')}});for(const z of[-6,6])pon(new THREE.SphereGeometry(2,8,8),'#ff1a00',21,23,z,m).material=new THREE.MeshBasicMaterial({color:'#ff1a00'});cosas.push(m);fija=2;N2.d={m,x:NP[n][0],z:NP[n][1],an:0,cam:[],i:0,calc:0};N2.plazo=Date.now()+180000;txt('Nivel 4: el carpincho demonio','Escapá y sobreviví hasta el amanecer.')}}
 function pasar(sig,a,b){limpiar();G.etapa=sig;guardar();txt(a,b)}
-// romper las casas cerca del gigante
-function romper(x,z){for(const q of Object.values(ZONAS)){if(Math.hypot(q.x-x,q.z-z)>1300)continue;for(const im of q.o){if(!im.getMatrixAt)continue;const m=new THREE.Matrix4(),p=new THREE.Vector3(),r=new THREE.Quaternion(),e=new THREE.Vector3();let cambio=false;for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);const a=m.elements;if(Math.abs(a[12]-x)<90&&Math.abs(a[14]-z)<90&&a[13]>3){m.decompose(p,r,e);p.y=2;e.y=3;m.compose(p,r,e);im.setMatrixAt(i,m);cambio=true}}if(cambio)im.instanceMatrix.needsUpdate=true}}}
-const carpNiv=carpincho;carpincho=function(dt){carpNiv(dt);const e=estado(),ahora=Date.now();
+// el gigante rompe y aplasta todo lo que pisa
+const cubito=new THREE.BoxGeometry(1,1,1),ESCOMBROS=Array.from({length:60},()=>{const m=new THREE.Mesh(cubito,mat(['#8d5b4c','#c9c6bd','#6b4a2b','#9a9a9a'][Math.random()*4|0]));m.visible=false;S.add(m);return m});let sig=0;
+function volar(x,z,n){for(let i=0;i<n;i++){const m=ESCOMBROS[sig++%ESCOMBROS.length],t=6+Math.random()*16;m.visible=true;m.scale.set(t,t*.6,t);m.position.set(x+(Math.random()-.5)*80,10,z+(Math.random()-.5)*80);m.userData.v=[(Math.random()-.5)*220,120+Math.random()*220,(Math.random()-.5)*220]}}
+function caer(dt){for(const m of ESCOMBROS){const v=m.userData.v;if(!v)continue;v[1]-=480*dt;m.position.x+=v[0]*dt;m.position.y+=v[1]*dt;m.position.z+=v[2]*dt;m.rotation.x+=dt*5;m.rotation.z+=dt*4;if(m.position.y<3){m.position.y=3;m.userData.v=null}}}
+function romper(x,z){const R=165,cerquita=(a,b)=>Math.hypot(a-x,b-z)<R;let rotos=0;
+ for(const q of Object.values(ZONAS)){if(Math.hypot(q.x-x,q.z-z)>1400)continue;for(const im of q.o){if(!im.getMatrixAt)continue;const m=new THREE.Matrix4(),p=new THREE.Vector3(),r=new THREE.Quaternion(),e=new THREE.Vector3(),giro=new THREE.Quaternion();let cambio=false;
+  for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);const a=m.elements;if(a[13]<=3.5||!cerquita(a[12],a[14]))continue;m.decompose(p,r,e);p.x+=(Math.random()-.5)*26;p.z+=(Math.random()-.5)*26;p.y=1+Math.random()*2.5;e.y=Math.min(e.y,3+Math.random()*4);e.x*=.6+Math.random()*.6;e.z*=.6+Math.random()*.6;
+   r.multiply(giro.setFromAxisAngle(new THREE.Vector3(0,1,0),(Math.random()-.5)*1.6));m.compose(p,r,e);im.setMatrixAt(i,m);cambio=true;rotos++}
+  if(cambio)im.instanceMatrix.needsUpdate=true}}
+ // edificios, monumentos, carteles y autos estacionados
+ for(const o of S.children){if(o.userData.roto||(bicho.todos||[]).includes(o)||ESCOMBROS.includes(o))continue;
+  if(o.isSprite){if(o.material.depthTest!==false&&cerquita(o.position.x,o.position.z)){o.visible=false;o.userData.roto=true}continue}
+  if(!o.isMesh||o.isInstancedMesh||!o.geometry.computeBoundingSphere)continue;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const b=o.geometry.boundingSphere,cx=o.position.x+b.center.x,cy=o.position.y+b.center.y,cz=o.position.z+b.center.z;
+  if(b.radius<260&&cy>3&&cerquita(cx,cz)){o.scale.y=.12;o.position.y*=.12;o.userData.roto=true;rotos++}}
+ for(const r of RESTOS)if(cerquita(r.x,r.z))r.m.scale.y=.22;
+ for(const n of NPC)if(cerquita(n.x,n.z)){n.m.scale.y=.22;n.v=0}
+ // ya se puede pasar por arriba de los escombros
+ if(CASAS)for(const k in CASAS){const[i,j]=k.split(',').map(Number);if(Math.abs(i*100-x)<300&&Math.abs(j*100-z)<300)CASAS[k]=CASAS[k].filter(c=>!cerquita(c[0],c[1]))}
+ volar(x,z,rotos?Math.min(14,4+rotos/3|0):3);if(rotos&&Math.hypot(x-car.x,z-car.y)<900)tono(55+Math.random()*30,.25,'sawtooth',.1)}
+const carpNiv=carpincho;carpincho=function(dt){carpNiv(dt);caer(dt);const e=estado(),ahora=Date.now();
  // vibración
  if(on&&e.roto&&!rotoAntes)vibrar([300,80,300]);rotoAntes=!!e.roto;
  if(on&&vAntes>60&&car.v<0)vibrar(200);vAntes=car.v;
@@ -761,7 +779,7 @@ const carpNiv=carpincho;carpincho=function(dt){carpNiv(dt);const e=estado(),ahor
  else if(etapa===3){const g=N2.g;
   if(Math.hypot(g.meta[0]-g.x,g.meta[1]-g.z)<80||!g.meta[0]){const n=calleAzar(car.x,car.y,300,1800);g.meta=NP[n]}
   const vel=ahora<g.salto?520:90+g.dardos*35;if(ahora>=g.salto){g.an=Math.atan2(g.meta[1]-g.z,g.meta[0]-g.x)}g.x+=Math.cos(g.an)*vel*dt;g.z+=Math.sin(g.an)*vel*dt;
-  g.m.position.set(g.x,Math.abs(Math.sin(ahora/220))*14,g.z);g.m.rotation.y=-g.an;if(ahora>g.ruina){g.ruina=ahora+600;romper(g.x,g.z);if(Math.hypot(g.x-car.x,g.z-car.y)<1200)vibrar(50)}
+  g.m.position.set(g.x,Math.abs(Math.sin(ahora/220))*14,g.z);g.m.rotation.y=-g.an;if(ahora>g.ruina){g.ruina=ahora+220;romper(g.x,g.z);if(Math.hypot(g.x-car.x,g.z-car.y)<1200)vibrar(50)}
   apunta(g.x,g.z,'Gigante');
   if(disparo&&ahora>=disparo){disparo=null;const p=pantalla(g.x,115,g.z),mx=parseFloat(mira.style.left)||50,my=parseFloat(mira.style.top)||40,px=String(mira.style.left).includes('%')?cv.clientWidth*mx/100:mx,py=String(mira.style.top).includes('%')?cv.clientHeight*my/100:my,err=Math.hypot(p.x-px,p.y-py);
    if(p.atras||p.dist>2200)txt('Muy lejos','Acercate para disparar.');else if(err<26){g.dardos++;vibrar(200);if(g.dardos>=3){G.plata+=8000;return pasar(4,'¡Se durmió!','Nivel 3 superado.')}txt('¡Justo al medio!','Dardos: '+g.dardos+' de 3')}else{g.an+=(Math.random()<.5?1:-1)*Math.PI/2;g.salto=ahora+800;txt(err<100?'¡Casi! Esquivó':'Errado','Apuntá justo al centro.')}}
@@ -773,5 +791,29 @@ const carpNiv=carpincho;carpincho=function(dt){carpNiv(dt);const e=estado(),ahor
   info.textContent+=q+'Nivel 4: amanece en '+s+' s';
   if(lejos<60){limpiar();vibrar([400,100,400]);txt('¡Te atrapó!','Arrancá de nuevo la noche.')}else if(s<=0){G.plata+=10000;pasar(5,'¡Amaneció!','Sobreviviste. ¡Ganaste la historia!');fija=3}}};
 const resetNiv=resetear.onclick;resetear.onclick=()=>{resetNiv();G.etapa=2;limpiar();guardar()}}
+</script>
+<script>
+// ===== PROVISORIO: entrada directa a cada nivel (borrar este bloque cuando no haga falta) =====
+{const capa=document.createElement('div');capa.hidden=true;capa.style.cssText='position:absolute;left:0;right:0;top:0;bottom:52px;z-index:5;background:var(--t);padding:20px 16px;overflow-y:auto';document.body.append(capa);
+const boton=(t,f,p)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;p.append(b);return b};
+for(const[n,t]of[[1,'Nivel 1: cinco entregas'],[2,'Nivel 2: el chango y los 10'],[3,'Nivel 3: el carpincho gigante'],[4,'Nivel 4: el carpincho demonio']])boton(t,()=>{if(fuera(auto))resetear.onclick();modoInicio='juego';dificultad.hidden=false;G.entregas=n===1?0:5;G.etapa=n===1?2:n;guardar();capa.hidden=true;largar(-1)},capa).style.cssText='width:100%;margin-bottom:12px;padding:18px';
+boton('Volver',()=>capa.hidden=true,capa).style.width='100%';
+// acceso de desarrollador
+const puerta=document.createElement('div');puerta.hidden=true;puerta.style.cssText=capa.style.cssText;puerta.hidden=true;document.body.append(puerta);
+const rotulo=document.createElement('h1');rotulo.textContent='Desarrollador';puerta.append(rotulo);
+const clave=document.createElement('input');clave.type='password';clave.placeholder='Contraseña';clave.style.cssText='width:100%;margin:14px 0;padding:14px;font-size:18px;user-select:text;-webkit-user-select:text';puerta.append(clave);
+const huella=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
+const error=document.createElement('p');
+boton('Entrar',()=>{if(huella(clave.value)===315951637){puerta.hidden=true;capa.hidden=false;error.textContent=''}else error.textContent='Contraseña incorrecta';clave.value=''},puerta).style.cssText='width:100%;margin-bottom:10px';
+boton('Volver',()=>{puerta.hidden=true;clave.value=error.textContent=''},puerta).style.width='100%';puerta.append(error);
+boton('Desarrollador',()=>puerta.hidden=false,opciones)}
+// se quita la pantalla de carga cuando todo está listo
+requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=document.getElementById('carga');if(c&&c.remove)c.remove()}));
+</script>
+<script>
+// ===== los carpinchos mueven las patas cuando caminan =====
+{const carpPatas=carpincho;carpincho=function(dt){carpPatas(dt);for(const g of bicho.todos){const u=g.userData,p=g.position;
+ const d=u.ant?Math.hypot(p.x-u.ant[0],p.z-u.ant[1]):0;u.ant=[p.x,p.z];const anda=d>.05&&d<60;if(anda)u.paso=(u.paso||0)+d/(6*(g.scale.x||1));
+ for(const h of g.children)if(h.name==='pata')h.rotation.z=anda?Math.sin(u.paso+h.userData.fase)*.65:0}}}
 </script>
 </body></html>
